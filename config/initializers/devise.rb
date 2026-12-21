@@ -12,6 +12,16 @@ GITHUB_OMNIUATH_SETUP = lambda do |env|
   env["omniauth.strategy"].options[:client_id] = Setting.github_api_key
   env["omniauth.strategy"].options[:client_secret] = Setting.github_api_secret
   env["omniauth.strategy"].options[:scope] = "user:email"
+  if !Rails.env.production? && ENV["MOCKATOO_URL"].present?
+    origin = ENV["MOCKATOO_URL"].chomp("/")
+    env["omniauth.strategy"].options[:client_id] = Setting.github_api_key.presence || "mockatoo"
+    env["omniauth.strategy"].options[:client_secret] = Setting.github_api_secret.presence || "mockatoo-secret"
+    env["omniauth.strategy"].options[:client_options] = {
+      site: "#{origin}/github/api/v3",
+      authorize_url: "#{origin}/github/login/oauth/authorize",
+      token_url: "#{origin}/github/login/oauth/access_token"
+    }
+  end
 end
 
 # Use this hook to configure devise mailer, warden hooks and so forth. The first
